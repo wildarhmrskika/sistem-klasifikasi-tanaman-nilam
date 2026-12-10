@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NilamDetect - Pengenal Penyakit Daun AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <!-- Navbar with Glassmorphism -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                </svg>
+            </div>
+            <span class="logo-text">NilamDetect</span>
+        </div>
+
+        <div class="navbar-center">
+            <a href="{{ url_for('main_routes.index') }}" class="nav-item active">Deteksi Penyakit</a>
+            <a href="{{ url_for('main_routes.riwayat') }}" class="nav-item">Riwayat Analisis</a>
+        </div>
+
+        <div class="navbar-right">
+            <div class="user-profile">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+
+        <!-- Header -->
+        <div class="header-section">
+            <h1 class="page-title">Deteksi Penyakit Tanaman Daun Nilam</h1>
+            <p class="page-subtitle">Segera deteksi penyakit tanaman dari gambar daun menggunakan analisis bertenaga AI
+                dengan hasil yang akurat dan wawasan pengobatan.</p>
+        </div>
+
+        <!-- Detection Split Panel -->
+        <div class="detection-grid">
+
+            <!-- Left Panel: Upload -->
+            <div class="panel-card">
+                <h3>Unggah Foto Daun</h3>
+
+                <div class="upload-area" id="upload-area">
+                    <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg" hidden>
+
+                    <div class="upload-placeholder" id="upload-placeholder">
+                        <div class="upload-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                                <path d="M16 5v4"></path>
+                                <path d="M14 7h4"></path>
+                            </svg>
+                        </div>
+                        <p class="upload-text">Unggah Gambar Di Sini</p>
+                        <p class="upload-hint">Tarik &amp; lepas gambar daun nilam</p>
+                    </div>
+
+                    <div class="upload-thumb hidden" id="upload-thumb">
+                        <img id="thumb-img" src="" alt="Pratinjau daun yang diunggah">
+                        <div class="thumb-overlay">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                <line x1="11" y1="8" x2="11" y2="14"></line>
+                                <line x1="8" y1="11" x2="14" y2="11"></line>
+                            </svg>
+                            <span>Klik untuk perbesar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="thumb-meta hidden" id="thumb-meta">
+                    <span class="thumb-name" id="thumb-name"></span>
+                    <div class="thumb-actions">
+                        <button type="button" class="btn-image-action btn-crop" onclick="openCropper()" aria-label="Potong gambar" title="Potong gambar">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2v14a2 2 0 0 0 2 2h14"></path>
+                                <path d="M18 22V8a2 2 0 0 0-2-2H2"></path>
+                            </svg>
+                            Potong
+                        </button>
+                        <button type="button" class="btn-image-action btn-delete" onclick="deleteFile()" aria-label="Hapus gambar" title="Hapus gambar">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                <path d="M10 11v6"></path>
+                                <path d="M14 11v6"></path>
+                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                            </svg>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+
+                <p class="info-text">Unggah foto daun nilam Anda dan biarkan AI menganalisis potensi penyakit, infeksi,
+                    atau defisiensi yang memengaruhi kesehatannya.</p>
+
+                <button class="btn-primary" id="btn-identify" onclick="startDetection()" disabled>Identifikasi
+                    Penyakit</button>
+            </div>
+
+            <!-- Right Panel: Preview / Result -->
+            <div class="panel-card panel-right">
+
+                <!-- State 1: Empty Placeholder -->
+                <div id="view-empty" class="view-state empty-state active">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p class="mt-4">Unggah gambar di panel sebelah kiri untuk melihat pratinjau dan mulai menggunakan AI
+                        kami!</p>
+                </div>
+
+                <!-- State 2: Preview Image -->
+                <div id="view-preview" class="view-state preview-container hidden">
+                    <img id="image-preview" src="" alt="Pratinjau Daun" class="preview-img">
+                    <div class="file-details">
+                        <p class="font-medium text-main" id="file-name">filename.jpg</p>
+                        <p class="text-sm text-muted cursor-pointer hover:text-primary" onclick="resetUpload()">Ganti
+                            File</p>
+                    </div>
+                </div>
+
+                <!-- State 3: Loading -->
+                <div id="view-loading" class="view-state text-center hidden">
+                    <div class="spinner"></div>
+                    <h3 class="mt-4 text-main">Menganalisis Gambar...</h3>
+                    <p class="text-muted text-sm mt-2">AI sedang mengidentifikasi fitur dan penyakit.</p>
+                </div>
+
+                <!-- State 4: Result -->
+                <div id="view-result" class="view-state hidden w-full">
+
+                    <!-- Invalid Case -->
+                    <div id="result-error" class="hidden w-full text-center py-10"
+                        style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                        <div
+                            style="display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; border:1px solid var(--danger); color:var(--danger); margin-bottom:1.25rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <h3 class="text-main mb-2" style="font-size:1.25rem; font-weight:600;">Penyakit Tidak Terdeteksi
+                        </h3>
+                        <p class="text-muted text-sm mb-6" style="max-width:320px; line-height:1.6;">Sistem tidak dapat
+                            mengidentifikasi penyakit pada gambar. Cobalah mengunggah foto daun nilam yang lebih jelas.
+                        </p>
+                        <button class="btn-primary"
+                            style="width:auto; display:inline-flex; align-items:center; gap:8px; padding:0.6rem 1.5rem;"
+                            onclick="resetUpload()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 12a10 10 0 1 0 10-10 1 1 0 0 0-1 1v2"></path>
+                                <path d="M7 6l-3-3 3-3"></path>
+                                <path d="M2.5 12a9.5 9.5 0 1 1 9.5-9.5"></path>
+                                <polyline points="21.5 8 16 13.5 13.5 11"></polyline>
+                            </svg>
+                            Coba Lagi
+                        </button>
+                    </div>
+
+                    <!-- Valid Case -->
+                    <div id="result-success" class="hidden">
+                        <div class="result-header" id="result-badge">
+                            <div class="result-icon" id="result-icon-wrap"></div>
+                            <div>
+                                <h4 id="result-title">Penyakit Terdeteksi</h4>
+                                <p id="result-desc"></p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="flex-between mb-2">
+                                <span class="text-sm text-muted">Tingkat Keyakinan AI</span>
+                                <span class="text-sm font-bold text-primary" id="conf-val"></span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="conf-bar"></div>
+                            </div>
+                        </div>
+
+
+                        <!-- AI Recommendation -->
+                        <div class="ai-box">
+                            <div class="ai-header">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+                                    <path d="M0 0h24v24H0z" fill="none" />
+                                    <path fill="currentColor"
+                                        d="m20.713 8.128l-.246.566a.506.506 0 0 1-.934 0l-.246-.566a4.36 4.36 0 0 0-2.22-2.25l-.759-.339a.53.53 0 0 1 0-.963l.717-.319a4.37 4.37 0 0 0 2.251-2.326l.253-.611a.506.506 0 0 1 .942 0l.253.61a4.37 4.37 0 0 0 2.25 2.327l.718.32a.53.53 0 0 1 0 .962l-.76.338a4.36 4.36 0 0 0-2.219 2.251M10 3h4v2h-4a6 6 0 0 0-6 6c0 3.61 2.462 5.966 8 8.48V17h2a6 6 0 0 0 6-6h2a8 8 0 0 1-8 8v3.5c-5-2-12-5-12-11.5a8 8 0 0 1 8-8" />
+                                </svg>
+                                Solusi & Penanganan
+                            </div>
+                            <div class="ai-body">
+                                <span id="ai-text"></span><span id="typing-cursor" class="cursor"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- How To Use Section -->
+        <div class="how-to-section">
+            <h2 class="text-main text-center">Cara menggunakan Sistem Deteksi Penyakit Tanaman Daun Nilam</h2>
+            <p class="text-center text-muted mt-2 max-w-3xl mx-auto">Menggunakan Sistem Deteksi Penyakit Tanaman Daun Nilam itu
+                sederhana dan efisien. Mulailah dengan mengunggah atau menangkap gambar yang jelas dari tanaman atau
+                daun yang terkena.</p>
+
+            <div class="how-to-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3 class="text-main">Unggah Gambar Tanaman</h3>
+                    <p>Tangkap atau unggah gambar yang jelas dari tanaman yang terkena yang menunjukkan gejala penyakit
+                        yang terlihat.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3 class="text-main">Analisis Penyakit AI</h3>
+                    <p>AI menganalisis bercak, perubahan warna, tekstur, dan pola untuk mendeteksi kemungkinan penyakit
+                        tanaman secara instan.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3 class="text-main">Dapatkan Diagnosis & Solusi</h3>
+                    <p>Terima hasil instan dengan identifikasi penyakit beserta tips perawatan dan saran pencegahan yang
+                        cerdas.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Lightbox: pratinjau gambar ukuran penuh -->
+    <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar diperbesar">
+        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Tutup pratinjau">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <img id="lightbox-img" src="" alt="Gambar daun ukuran penuh">
+    </div>
+
+    <div class="crop-modal hidden" id="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+        <div class="crop-dialog">
+            <div class="crop-header">
+                <div>
+                    <h2 id="crop-title">Potong Gambar</h2>
+                    <p>Tarik pada gambar untuk memilih bagian daun yang ingin dianalisis.</p>
+                </div>
+                <button type="button" class="crop-close" onclick="closeCropper()" aria-label="Tutup alat potong">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="crop-stage">
+                <canvas id="crop-canvas" width="720" height="480" aria-label="Area pemotongan gambar"></canvas>
+            </div>
+            <p class="crop-hint">Area di dalam bingkai hijau akan dipakai sebagai gambar baru.</p>
+            <div class="crop-actions">
+                <button type="button" class="btn-secondary" onclick="closeCropper()">Batal</button>
+                <button type="button" class="btn-apply-crop" id="btn-apply-crop" onclick="applyCrop()">Terapkan Potongan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
