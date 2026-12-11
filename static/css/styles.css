@@ -561,6 +561,13 @@ body {
 .history-table th { background: var(--card-bg-inner); font-weight: 600; color: var(--text-main); font-size: 0.9rem; }
 .history-table td { color: var(--text-main); font-size: 0.95rem; }
 .history-table tr:last-child td { border-bottom: none; }
+.history-file { display: flex; align-items: center; gap: 0.75rem; overflow-wrap: anywhere; }
+.history-thumbnail {
+    flex: none;
+    object-fit: contain;
+    background: var(--card-bg-inner);
+    border-radius: var(--radius-sm);
+}
 .badge-sm { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; }
 .text-danger { color: var(--danger); }
 .text-success { color: var(--primary-dark); }

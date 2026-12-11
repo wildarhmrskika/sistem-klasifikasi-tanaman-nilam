@@ -1,15 +1,25 @@
 import io
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from flask import Flask, request
 from flask.testing import FlaskClient
-from PIL import UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import FileStorage, MultiDict
 
 import routes.main_routes as routes_module
+from database.db import db
+from database.table.riwayat import RiwayatPrediksi
+
+
+def jpeg_upload(color="green"):
+    image = io.BytesIO()
+    Image.new("RGB", (640, 480), color).save(image, format="JPEG")
+    image.seek(0)
+    return {"image": (image, "daun.jpg", "image/jpeg")}
 
 
 class RouteTestCase(unittest.TestCase):
@@ -126,13 +136,52 @@ class RouteTestCase(unittest.TestCase):
         ):
             response = self.client.post(
                 "/predict",
-                data={"image": (io.BytesIO(b"image"), "daun.jpg", "image/jpeg")},
+                data=jpeg_upload(),
                 content_type="multipart/form-data",
             )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(save.call_args.kwargs["nama_file"], "daun.jpg")
         self.assertIsInstance(save.call_args.kwargs["nama_file"], str)
+
+    def test_history_displays_saved_thumbnails_and_handles_legacy_rows(self):
+        app = Flask(__name__, template_folder=str(Path(__file__).resolve().parents[1] / "templates"))
+        app.config.update(TESTING=True, SQLALCHEMY_DATABASE_URI="sqlite://")
+        db.init_app(app)
+        app.register_blueprint(routes_module.main_routes)
+        with app.app_context():
+            RiwayatPrediksi.__table__.create(db.engine)
+            legacy_id = routes_module.riwayat_controller.simpan_riwayat(
+                "foto-lama.jpg", "daun_sehat", 0.95, True
+            ).id
+            db.create_all()
+
+        client = app.test_client()
+        prediction = {"label": "daun_sehat", "confidence": 0.95, "is_leaf": True, "probabilities": {}}
+        with patch.object(routes_module.prediction_controller, "predict_image", return_value=prediction):
+            self.assertEqual(client.post("/predict", data=jpeg_upload()).status_code, 200)
+            self.assertEqual(client.post("/predict", data=jpeg_upload("red")).status_code, 200)
+
+        with app.app_context():
+            rows, _ = routes_module.riwayat_controller.get_riwayat_page()
+        image_ids = [row["gambar_id"] for row in rows if row["gambar_id"] is not None]
+        self.assertEqual(len(set(image_ids)), 2)
+
+        history = client.get("/riwayat").get_data(as_text=True)
+        self.assertIn("foto-lama.jpg", history)
+        self.assertIn("Foto tidak tersimpan", history)
+        self.assertEqual(client.get(f"/riwayat/{legacy_id}/gambar").status_code, 404)
+        thumbnails = []
+        for image_id in image_ids:
+            url = f"/riwayat/{image_id}/gambar"
+            self.assertIn(f'src="{url}"', history)
+            thumbnail = client.get(url)
+            self.assertEqual(thumbnail.status_code, 200)
+            self.assertEqual(thumbnail.mimetype, "image/jpeg")
+            with Image.open(io.BytesIO(thumbnail.data)) as image:
+                self.assertEqual(image.size, (320, 240))
+            thumbnails.append(thumbnail.data)
+        self.assertNotEqual(*thumbnails)
 
     def test_predict_returns_json_for_an_invalid_image(self):
         with patch.object(
@@ -186,7 +235,7 @@ class RouteTestCase(unittest.TestCase):
         ):
             response = self.client.post(
                 "/predict",
-                data={"image": (io.BytesIO(b"image"), "daun.jpg", "image/jpeg")},
+                data=jpeg_upload(),
                 content_type="multipart/form-data",
             )
 

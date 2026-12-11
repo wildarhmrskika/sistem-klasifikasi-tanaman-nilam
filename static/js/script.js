@@ -30,17 +30,24 @@ let cropStart = null;
 let isSelectingCrop = false;
 
 function setRightView(viewName) {
+    clearTimeout(typingTimeout);
     Object.values(views).forEach(v => v.classList.add('hidden'));
     views[viewName].classList.remove('hidden');
 }
 
 // Kalau sudah ada gambar, klik area = perbesar. Kalau belum, buka file picker.
-uploadArea.addEventListener('click', () => {
+uploadArea.addEventListener('click', (event) => {
+    if (event.target === fileInput) return;
     if (currentFile) {
         openLightbox();
     } else {
         fileInput.click();
     }
+});
+
+document.getElementById('btn-upload-new').addEventListener('click', () => {
+    fileInput.value = '';
+    fileInput.click();
 });
 
 ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
@@ -81,11 +88,13 @@ function handleFileSelect() {
 
 function setSelectedFile(file) {
     currentFile = file;
+    btnIdentify.disabled = true;
     document.getElementById('file-name').innerText = file.name;
     thumbName.innerText = file.name;
 
     const reader = new FileReader();
     reader.onload = function(e) {
+        if (currentFile !== file) return;
         document.getElementById('image-preview').src = e.target.result;
         thumbImg.src = e.target.result;
         uploadPlaceholder.classList.add('hidden');
@@ -256,7 +265,6 @@ function resetUpload() {
     uploadPlaceholder.classList.remove('hidden');
     uploadArea.classList.remove('has-file');
 
-    if (typingTimeout) clearTimeout(typingTimeout);
     document.getElementById('ai-text').innerHTML = '';
     document.getElementById('typing-cursor').classList.remove('hidden');
     
@@ -266,15 +274,17 @@ function resetUpload() {
 // AI Analysis - kirim gambar ke backend Flask (/predict) yang menjalankan model MobileNetV2+CLAHE
 function startDetection() {
     if (!currentFile) return;
+    const analyzedFile = currentFile;
     setRightView('loading');
     btnIdentify.disabled = true; // prevent double clicks
 
     const formData = new FormData();
-    formData.append('image', currentFile);
+    formData.append('image', analyzedFile);
 
     fetch('/predict', { method: 'POST', body: formData })
         .then(res => res.json().then(data => ({ ok: res.ok, data })))
         .then(({ ok, data }) => {
+            if (currentFile !== analyzedFile) return;
             if (!ok) {
                 alert(data.error || 'Terjadi kesalahan saat memproses gambar.');
                 setRightView('preview');
@@ -284,6 +294,7 @@ function startDetection() {
             renderResult(data);
         })
         .catch(() => {
+            if (currentFile !== analyzedFile) return;
             alert('Gagal terhubung ke server. Pastikan server Flask sedang berjalan.');
             setRightView('preview');
             btnIdentify.disabled = false;
@@ -376,7 +387,7 @@ function renderResult(data) {
     // Type AI response
     document.getElementById('ai-text').innerHTML = '';
     document.getElementById('typing-cursor').classList.remove('hidden');
-    setTimeout(() => {
+    typingTimeout = setTimeout(() => {
         typeText(meta.ai);
     }, 800);
 

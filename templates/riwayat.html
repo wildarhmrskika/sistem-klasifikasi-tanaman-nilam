@@ -54,7 +54,21 @@
                     {% for row in rows %}
                     <tr>
                         <td><div class="font-medium text-main">{{ row.created_at.strftime('%d %b %Y') }}</div><div class="text-sm text-muted">{{ row.created_at.strftime('%H:%M') }}</div></td>
-                        <td>{{ row.nama_file }}</td>
+                        <td>
+                            <div class="history-file">
+                                {% if row.gambar_id %}
+                                <img class="history-thumbnail"
+                                    src="{{ url_for('main_routes.riwayat_gambar', riwayat_id=row.gambar_id) }}"
+                                    alt="Foto yang dianalisis" width="64" height="64" loading="lazy">
+                                {% endif %}
+                                <div>
+                                    {{ row.nama_file }}
+                                    {% if not row.gambar_id %}
+                                    <div class="text-sm text-muted">Foto tidak tersimpan</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
                         <td>
                             {% if row.style == 'success' %}
                             <span class="badge-sm text-success" style="background: var(--success-bg); border: 1px solid var(--success);">{{ row.title }}</span>

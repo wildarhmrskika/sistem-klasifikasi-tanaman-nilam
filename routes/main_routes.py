@@ -1,8 +1,8 @@
 import csv
 import io
 
-from flask import Blueprint, Response, current_app, jsonify, render_template, request
-from PIL import UnidentifiedImageError
+from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request
+from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy.exc import IntegrityError
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
@@ -33,6 +33,14 @@ def riwayat():
     page = request.args.get('page', default=1, type=int)
     rows, pagination = riwayat_controller.get_riwayat_page(page)
     return render_template('riwayat.html', rows=rows, pagination=pagination)
+
+
+@main_routes.route('/riwayat/<int:riwayat_id>/gambar')
+def riwayat_gambar(riwayat_id):
+    gambar = riwayat_controller.get_riwayat_gambar(riwayat_id)
+    if gambar is None:
+        abort(404)
+    return Response(gambar.data, mimetype='image/jpeg')
 
 
 @main_routes.route('/riwayat/export')
@@ -71,7 +79,13 @@ def predict():
 
     try:
         result = prediction_controller.predict_image(file)
-    except (UnidentifiedImageError, OSError):
+        file.stream.seek(0)
+        thumbnail = io.BytesIO()
+        with Image.open(file.stream) as image:
+            preview = ImageOps.exif_transpose(image)
+            preview.thumbnail((320, 320))
+            preview.convert('RGB').save(thumbnail, format='JPEG')
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         return jsonify({'error': 'Gagal memproses gambar. Pastikan file adalah gambar yang valid.'}), 400
     except Exception:
         current_app.logger.exception("Gagal menjalankan prediksi gambar")
@@ -83,6 +97,7 @@ def predict():
             label=result['label'],
             confidence=result['confidence'],
             is_leaf=result['is_leaf'],
+            gambar=thumbnail.getvalue(),
         )
     except Exception:
         current_app.logger.exception("Gagal menyimpan riwayat prediksi")

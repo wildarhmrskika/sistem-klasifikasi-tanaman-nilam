@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from sqlalchemy.dialects.mysql import MEDIUMBLOB
+
 from database.db import db
 
 
@@ -27,3 +29,11 @@ class RiwayatPrediksi(db.Model):
 
     def __repr__(self):
         return f"<RiwayatPrediksi {self.nama_file} -> {self.label}>"
+
+
+class RiwayatGambar(db.Model):
+    __tablename__ = "riwayat_gambar"
+
+    riwayat_id = db.Column(db.ForeignKey("riwayat_prediksi.id", ondelete="CASCADE"), primary_key=True)
+    data = db.Column(db.LargeBinary().with_variant(MEDIUMBLOB(), "mysql", "mariadb"), nullable=False)
+    riwayat = db.relationship(RiwayatPrediksi)

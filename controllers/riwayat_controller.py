@@ -1,5 +1,5 @@
 from database.db import db
-from database.table.riwayat import RiwayatPrediksi
+from database.table.riwayat import RiwayatGambar, RiwayatPrediksi
 
 PER_PAGE = 10
 
@@ -13,7 +13,9 @@ LABEL_DISPLAY = {
 }
 
 
-def simpan_riwayat(nama_file: str, label: str, confidence: float, is_leaf: bool) -> RiwayatPrediksi:
+def simpan_riwayat(
+    nama_file: str, label: str, confidence: float, is_leaf: bool, gambar: bytes | None = None
+) -> RiwayatPrediksi:
     entry = RiwayatPrediksi(
         nama_file=nama_file,
         label=label,
@@ -21,6 +23,8 @@ def simpan_riwayat(nama_file: str, label: str, confidence: float, is_leaf: bool)
         is_leaf=is_leaf,
     )
     db.session.add(entry)
+    if gambar is not None:
+        db.session.add(RiwayatGambar(riwayat=entry, data=gambar))
     try:
         db.session.commit()
     except Exception:
@@ -29,15 +33,23 @@ def simpan_riwayat(nama_file: str, label: str, confidence: float, is_leaf: bool)
     return entry
 
 
+def get_riwayat_gambar(riwayat_id: int) -> RiwayatGambar | None:
+    return db.session.get(RiwayatGambar, riwayat_id)
+
+
 def get_riwayat_page(page: int = 1):
     pagination = RiwayatPrediksi.query.order_by(RiwayatPrediksi.created_at.desc()).paginate(
         page=page, per_page=PER_PAGE, error_out=False
     )
+    page_ids = [item.id for item in pagination.items]
+    images = db.select(RiwayatGambar.riwayat_id).where(RiwayatGambar.riwayat_id.in_(page_ids))
+    image_ids = set(db.session.scalars(images))
 
     rows = [
         {
             "created_at": item.created_at,
             "nama_file": item.nama_file,
+            "gambar_id": item.id if item.id in image_ids else None,
             "confidence": item.confidence,
             "is_leaf": item.is_leaf,
             **LABEL_DISPLAY.get(item.label, {"title": item.label, "style": "neutral"}),
