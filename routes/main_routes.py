@@ -28,13 +28,6 @@ def upload_too_large(_error: RequestEntityTooLarge):
 def index():
     return render_template('index.html')
 
-@main_routes.route('/riwayat')
-def riwayat():
-    page = request.args.get('page', default=1, type=int)
-    rows, pagination = riwayat_controller.get_riwayat_page(page)
-    return render_template('riwayat.html', rows=rows, pagination=pagination)
-
-
 @main_routes.route('/riwayat/<int:riwayat_id>/gambar')
 def riwayat_gambar(riwayat_id):
     gambar = riwayat_controller.get_riwayat_gambar(riwayat_id)

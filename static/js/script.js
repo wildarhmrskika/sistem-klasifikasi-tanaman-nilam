@@ -31,6 +31,7 @@ let isSelectingCrop = false;
 
 function setRightView(viewName) {
     clearTimeout(typingTimeout);
+    btnIdentify.classList.toggle('hidden', viewName === 'result');
     Object.values(views).forEach(v => v.classList.add('hidden'));
     views[viewName].classList.remove('hidden');
 }
@@ -273,7 +274,7 @@ function resetUpload() {
 
 // AI Analysis - kirim gambar ke backend Flask (/predict) yang menjalankan model MobileNetV2+CLAHE
 function startDetection() {
-    if (!currentFile) return;
+    if (!currentFile || btnIdentify.disabled) return;
     const analyzedFile = currentFile;
     setRightView('loading');
     btnIdentify.disabled = true; // prevent double clicks

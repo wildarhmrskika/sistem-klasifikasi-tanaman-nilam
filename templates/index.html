@@ -25,12 +25,6 @@
 
         <div class="navbar-center">
             <a href="{{ url_for('main_routes.index') }}" class="nav-item active">Deteksi Penyakit</a>
-            <a href="{{ url_for('main_routes.riwayat') }}" class="nav-item">Riwayat Analisis</a>
-        </div>
-
-        <div class="navbar-right">
-            <div class="user-profile">
-            </div>
         </div>
     </nav>
 
@@ -112,8 +106,7 @@
                 <p class="info-text">Unggah foto daun nilam Anda dan biarkan AI menganalisis potensi penyakit, infeksi,
                     atau defisiensi yang memengaruhi kesehatannya.</p>
 
-                <button class="btn-primary" id="btn-identify" onclick="startDetection()" disabled>Identifikasi
-                    Penyakit</button>
+                <button class="btn-primary" id="btn-identify" onclick="startDetection()" disabled>Mulai Deteksi</button>
             </div>
 
             <!-- Right Panel: Preview / Result -->
@@ -208,7 +201,10 @@
                         </div>
                     </div>
 
-                    <button type="button" class="btn-primary mt-4" id="btn-upload-new">Upload File Baru</button>
+                    <div class="result-actions mt-4">
+                        <button type="button" class="btn-primary" id="btn-retry" onclick="startDetection()">Deteksi Ulang</button>
+                        <button type="button" class="btn-secondary" id="btn-upload-new">Upload File Baru</button>
+                    </div>
                 </div>
 
             </div>
