@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<main class="welcome">
+    <svg class="welcome-leaf" aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 31V19q0-8 8-8h12m34 0h12q8 0 8 8v12M11 65v12q0 8 8 8h12m34 0h12q8 0 8-8V65"/>
+        <path fill="#d3edc9" d="M31 65C13 31 51 35 68 23c5 28-4 54-37 42Z"/>
+        <path d="M23 74 55 42m-14 14V44m0 12h13"/>
+    </svg>
+    <h1>Sistem Skrining Awal <span>Penyakit Daun Nilam</span></h1>
+    <p>Unggah foto daun nilam untuk mengenali gejala penyakit dan melihat saran perawatan.</p>
+    <a class="btn-primary welcome-start" href="{{ url_for('main_routes.deteksi') }}">Mulai Deteksi
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
+        </svg>
+    </a>
+</main>
+{% endblock %}

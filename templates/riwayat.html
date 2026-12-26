@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Analisis{% endblock %}
+{% block content %}
+    <main class="main-container">
+        
+        <div class="header-section flex-between mb-4">
+            <div style="text-align: left;">
+                <h1 class="page-title" style="margin-bottom: 0.2rem;">Riwayat Analisis</h1>
+                <p class="page-subtitle">Daftar riwayat pemeriksaan penyakit daun nilam.</p>
+            </div>
+            <a class="btn-outline" href="{{ url_for('main_routes.export_riwayat') }}" style="text-decoration: none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:text-bottom; margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Ekspor Laporan
+            </a>
+        </div>
+
+        <div class="table-container">
+            <div class="history-scroll">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>File Gambar</th>
+                        <th>Hasil Deteksi</th>
+                        <th>Keyakinan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td><div class="font-medium text-main">{{ row.created_at.strftime('%d %b %Y') }}</div><div class="text-sm text-muted">{{ row.created_at.strftime('%H:%M') }}</div></td>
+                        <td>
+                            <div class="history-file">
+                                {% if row.gambar_id %}
+                                <img class="history-thumbnail"
+                                    src="{{ url_for('main_routes.riwayat_gambar', riwayat_id=row.gambar_id) }}"
+                                    alt="Foto yang dianalisis" width="64" height="64" loading="lazy">
+                                {% endif %}
+                                <div>
+                                    {{ row.nama_file }}
+                                    {% if not row.gambar_id %}
+                                    <div class="text-sm text-muted">Foto tidak tersimpan</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if row.style == 'success' %}
+                            <span class="badge-sm text-success" style="background: var(--success-bg); border: 1px solid var(--success);">{{ row.title }}</span>
+                            {% elif row.style == 'warning' %}
+                            <span class="badge-sm text-warning" style="background: var(--warning-bg); border: 1px solid var(--warning);">{{ row.title }}</span>
+                            {% elif row.style == 'danger' %}
+                            <span class="badge-sm text-danger" style="background: var(--danger-bg); border: 1px solid var(--danger);">{{ row.title }}</span>
+                            {% else %}
+                            <span class="badge-sm" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text-muted);">{{ row.title }}</span>
+                            {% endif %}
+                        </td>
+                        {% if row.is_leaf %}
+                        <td class="font-medium text-main">{{ '%.1f'|format(row.confidence * 100) }}%</td>
+                        {% else %}
+                        <td class="font-medium text-muted">-</td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted" style="padding: 2.5rem 1rem;">Belum ada riwayat analisis.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+
+            <div style="padding: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; border-top: 1px solid var(--border);">
+                <span class="text-sm text-muted">Menampilkan {{ rows|length }} dari {{ pagination.total }} riwayat</span>
+                <div style="display: flex; gap: 0.5rem;">
+                    {% if pagination.has_prev %}
+                    <a class="btn-outline" style="padding: 0.4rem 0.8rem; text-decoration: none;" href="{{ url_for('main_routes.riwayat', page=pagination.prev_num) }}">Sebelumnya</a>
+                    {% else %}
+                    <button class="btn-outline" style="padding: 0.4rem 0.8rem;" disabled>Sebelumnya</button>
+                    {% endif %}
+
+                    {% if pagination.has_next %}
+                    <a class="btn-outline" style="padding: 0.4rem 0.8rem; text-decoration: none;" href="{{ url_for('main_routes.riwayat', page=pagination.next_num) }}">Selanjutnya</a>
+                    {% else %}
+                    <button class="btn-outline" style="padding: 0.4rem 0.8rem;" disabled>Selanjutnya</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </main>
+{% endblock %}

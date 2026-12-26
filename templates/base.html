@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | NilamDetect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <!-- Navbar with Glassmorphism -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                </svg>
+            </div>
+            <span class="logo-text">NilamDetect</span>
+        </div>
+
+        <div class="navbar-center">
+            {% for endpoint, label in [('main_routes.index', 'Beranda'), ('main_routes.deteksi', 'Deteksi Penyakit'), ('main_routes.riwayat', 'Riwayat Analisis')] %}
+            <a href="{{ url_for(endpoint) }}" class="nav-item"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+</body>
+</html>

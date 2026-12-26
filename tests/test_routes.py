@@ -144,14 +144,16 @@ class RouteTestCase(unittest.TestCase):
         self.assertEqual(save.call_args.kwargs["nama_file"], "daun.jpg")
         self.assertIsInstance(save.call_args.kwargs["nama_file"], str)
 
-    def test_detection_page_has_retry_and_no_history_or_profile(self):
+    def test_home_links_to_detection_and_history(self):
         self.app.template_folder = str(Path(__file__).resolve().parents[1] / "templates")
-        page = self.client.get("/").get_data(as_text=True)
+        home = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Sistem Skrining Awal", home)
+        self.assertIn('href="/deteksi">Mulai Deteksi', home)
+        page = self.client.get("/deteksi").get_data(as_text=True)
         self.assertIn("Mulai Deteksi</button>", page)
         self.assertIn("Deteksi Ulang</button>", page)
-        self.assertNotIn("/riwayat", page)
+        self.assertIn('href="/riwayat"', page)
         self.assertNotIn("user-profile", page)
-        self.assertEqual(self.client.get("/riwayat").status_code, 404)
 
     def test_saved_thumbnails_and_legacy_rows(self):
         app = Flask(__name__, template_folder=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -176,10 +178,15 @@ class RouteTestCase(unittest.TestCase):
         image_ids = [row["gambar_id"] for row in rows if row["gambar_id"] is not None]
         self.assertEqual(len(set(image_ids)), 2)
 
+        history = client.get("/riwayat").get_data(as_text=True)
+        self.assertIn("foto-lama.jpg", history)
+        self.assertIn("Foto tidak tersimpan", history)
+        self.assertIn('href="/riwayat/export"', history)
         self.assertEqual(client.get(f"/riwayat/{legacy_id}/gambar").status_code, 404)
         thumbnails = []
         for image_id in image_ids:
             url = f"/riwayat/{image_id}/gambar"
+            self.assertIn(f'src="{url}"', history)
             thumbnail = client.get(url)
             self.assertEqual(thumbnail.status_code, 200)
             self.assertEqual(thumbnail.mimetype, "image/jpeg")
