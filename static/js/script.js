@@ -378,7 +378,7 @@ function renderResult(data) {
     }
 
     // Confidence
-    document.getElementById('conf-val').innerText = confPct + '%';
+    document.getElementById('conf-val').innerText = confPct.replace('.', ',') + '%';
     const confBar = document.getElementById('conf-bar');
     confBar.style.width = '0%';
     setTimeout(() => {
