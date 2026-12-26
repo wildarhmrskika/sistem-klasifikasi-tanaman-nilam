@@ -94,7 +94,7 @@ function setSelectedFile(file) {
     thumbName.innerText = file.name;
 
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
         if (currentFile !== file) return;
         document.getElementById('image-preview').src = e.target.result;
         thumbImg.src = e.target.result;
@@ -268,7 +268,7 @@ function resetUpload() {
 
     document.getElementById('ai-text').innerHTML = '';
     document.getElementById('typing-cursor').classList.remove('hidden');
-    
+
     setRightView('empty');
 }
 
@@ -307,32 +307,44 @@ const labelMeta = {
     daun_sehat: {
         statusClass: 'alert-success',
         title: 'Daun Sehat',
-        desc: 'Tidak ada indikasi gejala penyakit.',
-        ai: 'Kondisi tanaman sehat. Lanjutkan perawatan rutin dengan penyiraman yang cukup dan pemupukan berimbang. Jaga kebersihan area sekitar tanaman.'
+        desc: 'Tidak ditemukan indikasi gejala penyakit pada daun nilam.',
+        ai: 'Kondisi daun nilam relatif sehat dan tidak menunjukkan ciri visual penyakit yang dikenali sistem.\n\nSaran Penanganan:\n1. Lakukan pemeliharaan tanaman secara rutin.\n2. Gunakan bibit nilam yang sehat.\n3. Perhatikan kebutuhan air dan unsur hara tanaman.\n4. Lakukan pemantauan secara berkala untuk mencegah serangan penyakit.'
     },
+
     bercak_daun: {
         statusClass: 'alert-error',
         title: 'Penyakit Bercak Daun',
-        desc: 'Terdeteksi noda cokelat/hitam akibat infeksi jamur.',
-        ai: 'Tindakan yang direkomendasikan:\n1. Isolasi tanaman atau potong daun yang menghitam.\n2. Gunakan fungisida berbahan aktif Mankozeb.\n3. Kurangi naungan agar cahaya matahari dapat masuk.'
+        desc: 'Terdeteksi bintik-bintik berwarna cokelat pada bagian tepi atau ujung helaian daun akibat infeksi Cercospora sp.',
+        ai: 'Gejala bercak daun ditandai dengan bintik-bintik cokelat yang dapat membesar secara tidak beraturan, menyatu, dan menutupi permukaan daun hingga menyebabkan daun mengering.\n\nSaran Penanganan:\n1. Pantau perkembangan bercak pada daun yang terinfeksi.\n2. Jaga kondisi lingkungan pertanaman agar tidak terlalu lembap.\n3. Apabila serangan berpotensi menimbulkan kerusakan parah, gunakan fungisida berbahan aktif difenokonazol.'
     },
+
     budok_daun: {
         statusClass: 'alert-warning',
         title: 'Penyakit Budok Daun',
-        desc: 'Terdeteksi kerutan dan bercak kekuningan.',
-        ai: 'Penyakit budok dipicu oleh kelembapan berlebih. \nRekomendasi:\n1. Pangkas bagian yang terinfeksi.\n2. Perbaiki drainase tanah.\n3. Semprotkan fungisida secara berkala.'
+        desc: 'Terdeteksi pembentukan kutil atau pembengkakan pada jaringan daun dan bagian tanaman lainnya.',
+        ai: 'Penyakit budok ditandai dengan terbentuknya kutil pada jaringan tanaman, pemendekan tunas, serta pertumbuhan tunas yang kerdil (roset).\n\nSaran Penanganan:\n1. Gunakan bibit atau bahan tanaman yang sehat dan bebas penyakit.\n2. Perbaiki drainase untuk mencegah genangan air di sekitar tanaman.\n3. Bersihkan sisa-sisa tanaman nilam sebelum penanaman.\n4. Cabut dan musnahkan tanaman yang terserang penyakit.\n5. Lakukan pengendalian menggunakan fungisida sesuai petunjuk penggunaannya.'
     },
+
     kuning_merah_daun: {
         statusClass: 'alert-warning',
-        title: 'Daun Menguning/Memerah',
-        desc: 'Terdeteksi perubahan warna daun menjadi kuning atau kemerahan.',
-        ai: 'Perubahan warna daun sering terkait defisiensi nutrisi atau stres lingkungan.\nRekomendasi:\n1. Cek kecukupan pupuk (terutama unsur N dan Mg).\n2. Pastikan drainase dan penyiraman tidak berlebihan.\n3. Pantau perkembangan daun dalam beberapa hari ke depan.'
+        title: 'Penyakit Daun Kuning/Merah',
+        desc: 'Terdeteksi perubahan warna daun menjadi kuning (klorosis) atau kemerahan akibat gangguan pada perakaran.',
+        ai: 'Perubahan warna daun menjadi kuning atau kemerahan dapat berkaitan dengan serangan nematoda yang merusak akar sehingga penyerapan air dan unsur hara terganggu. Gejala juga dapat disertai pertumbuhan tanaman yang terhambat.\n\nSaran Penanganan:\n1. Gunakan varietas nilam yang toleran terhadap serangan nematoda.\n2. Manfaatkan agen hayati untuk membantu mengendalikan populasi nematoda.\n3. Perbaiki kesuburan tanah dengan pemberian pupuk organik dan dolomit sesuai kebutuhan.\n4. Gunakan mulsa untuk membantu menekan perkembangan nematoda.\n5. Lakukan pengendalian menggunakan pestisida nabati, seperti bungkil jarak atau tepung biji mimba.'
     },
+
     mosaik_daun: {
         statusClass: 'alert-error',
         title: 'Penyakit Mosaik Daun',
-        desc: 'Terdeteksi pola belang/mosaik akibat kemungkinan infeksi virus.',
-        ai: 'Gejala mosaik biasanya disebabkan oleh infeksi virus yang menyebar lewat vektor serangga.\nRekomendasi:\n1. Cabut dan musnahkan tanaman yang terinfeksi berat agar tidak menular.\n2. Kendalikan vektor (kutu daun/thrips) dengan insektisida yang sesuai.\n3. Gunakan bibit sehat/bersertifikat untuk penanaman berikutnya.'
+        desc: 'Terdeteksi pola perubahan warna kekuningan atau mosaik pada permukaan daun akibat infeksi virus.',
+        ai: 'Penyakit mosaik pada tanaman nilam berkaitan dengan infeksi virus Potyvirus. Penyebarannya dapat dibantu oleh serangga vektor Aphis gossypii.\n\nSaran Penanganan:\n1. Gunakan bibit tanaman yang sehat dan bebas virus.\n2. Kendalikan serangga vektor Aphis gossypii yang membantu penyebaran virus.\n3. Gunakan insektisida nabati berbahan mimba dan rerak untuk membantu mengendalikan serangga vektor.\n4. Hindari keberadaan tanaman inang alternatif serangga vektor di sekitar kebun.\n5. Manfaatkan musuh alami kutu untuk membantu mengendalikan populasi serangga vektor.'
+    },
+
+    bukan_daun_nilam: {
+        statusClass: 'alert-warning',
+        title: 'Gambar Tidak Dikenali',
+        desc: 'Penyakit Tidak Terdeteksi.',
+        ai: 'Sistem tidak dapat mengidentifikasi gambar sebagai salah satu kelas yang tersedia. Pastikan gambar yang diunggah merupakan daun nilam dan memiliki kualitas yang jelas.\n\nSilakan unggah kembali gambar daun nilam yang sesuai agar sistem dapat melakukan proses identifikasi.',
+        button: 'Coba Lagi'
     }
 };
 
