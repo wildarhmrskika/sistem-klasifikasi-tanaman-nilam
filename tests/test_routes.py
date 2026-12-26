@@ -180,6 +180,8 @@ class RouteTestCase(unittest.TestCase):
 
         history = client.get("/riwayat").get_data(as_text=True)
         self.assertIn("foto-lama.jpg", history)
+        self.assertIn("95,00%", history)
+        self.assertIn('"95,00%"', client.get("/riwayat/export").get_data(as_text=True))
         self.assertIn("Foto tidak tersimpan", history)
         self.assertIn('href="/riwayat/export"', history)
         self.assertEqual(client.get(f"/riwayat/{legacy_id}/gambar").status_code, 404)

@@ -67,7 +67,7 @@ def get_riwayat_export_rows() -> list[dict[str, str]]:
             "created_at": item.created_at.strftime("%Y-%m-%d %H:%M:%S"),
             "nama_file": item.nama_file,
             "label": LABEL_DISPLAY.get(item.label, {"title": item.label})["title"],
-            "confidence": f"{item.confidence * 100:.2f}%" if item.is_leaf else "-",
+            "confidence": f"{item.confidence * 100:.2f}%".replace(".", ",") if item.is_leaf else "-",
             "is_leaf": "Ya" if item.is_leaf else "Tidak",
         }
         for item in entries

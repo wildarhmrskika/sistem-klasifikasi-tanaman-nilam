@@ -52,7 +52,7 @@
                             {% endif %}
                         </td>
                         {% if row.is_leaf %}
-                        <td class="font-medium text-main">{{ '%.1f'|format(row.confidence * 100) }}%</td>
+                        <td class="font-medium text-main">{{ '%.2f'|format(row.confidence * 100)|replace('.', ',') }}%</td>
                         {% else %}
                         <td class="font-medium text-muted">-</td>
                         {% endif %}
